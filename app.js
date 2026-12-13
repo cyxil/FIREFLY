@@ -68,6 +68,7 @@ try {
   liked=new Set(JSON.parse(localStorage.getItem('firefly-stars')||'[]'));
 } catch {}
 let page, visible=[], current=0;
+const onWall = () => page==='wall' || page==='likes';
 const modal=$('dialog');
 const grid=$('.grid');
 const more=$('#more');
@@ -110,7 +111,7 @@ function cardFor(photo,index) {
 }
 // Append to the shortest column instead of rebalancing existing photos while scrolling.
 const batches=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting)&&page!=='home') appendBatch();
+  if(entries.some(entry=>entry.isIntersecting)&&onWall()) appendBatch();
 },{rootMargin:'900px 0px'});
 function appendBatch(size=40) {
   batches.unobserve(more);
@@ -146,16 +147,101 @@ function renderWall(size=40) {
   appendBatch(size);
 }
 new ResizeObserver(()=>{
-  if(page!=='home'&&columns.length!==columnCount()) renderWall(Math.max(40,rendered));
+  if(onWall()&&columns.length!==columnCount()) renderWall(Math.max(40,rendered));
 }).observe(grid);
+
+const picker=$('.story-picker');
+document.addEventListener('click',e=>{
+  if(!picker.contains(e.target) || e.target.closest('.story-options a')) picker.open=false;
+});
+document.addEventListener('focusin',e=>{
+  if(!picker.contains(e.target)) picker.open=false;
+});
+picker.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && picker.open) {
+    picker.open=false;
+    picker.querySelector('summary').focus();
+  }
+});
+
+// Keep existing #story/2 bookmarks; the second collection uses #story/moguang/2.
+let collection, storyBase, chapters, chapter=0;
+const chapterHash = i => i ? `${storyBase}/${i}` : storyBase;
+function selectCollection(moguang) {
+  const base=moguang?'#story/moguang':'#story';
+  if(base===storyBase) return;
+  storyBase=base;
+  collection=moguang?moguangStories:stories;
+  const name=moguang?'流萤·末光':'流萤';
+  $('#story').classList.toggle('moguang',moguang);
+  $('#story').setAttribute('aria-label',name+'的角色故事');
+  $('.story-name b').textContent=name;
+  chapters=collection.map(({title},i)=>{
+    const link=document.createElement('a');
+    link.href=chapterHash(i);
+    link.setAttribute('aria-label',title);
+    link.dataset.short=i?'故事'+title.slice(-1):'详情';
+    link.innerHTML='<i aria-hidden="true"></i><span></span>';
+    link.querySelector('span').textContent=title;
+    return link;
+  });
+  $('.chapters').replaceChildren(...chapters);
+}
+function renderStory(index) {
+  chapter=index;
+  const story=collection[index];
+  const text=$('.story-text');
+  $('#story-title').textContent=story.title;
+  $('#story-kind').textContent=story.kind || '';
+  chapters.forEach((link,i)=>{
+    if(i===index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  text.replaceChildren();
+  function paragraph(value,tag='p') {
+    const p=document.createElement(tag);
+    p.textContent=value;
+    text.append(p);
+  }
+  for(const value of story.paragraphs) {
+    if(value.trim()) paragraph(value);
+  }
+  if(story.summary) {
+    paragraph('后续梗概','h3');
+    for(const value of story.summary) paragraph(value);
+  }
+  if(!text.childElementCount) {
+    paragraph('故事待补充');
+    text.firstChild.className='story-empty';
+  }
+  text.scrollTop=0;
+  for(const [link,target] of [[$('.story-prev'),index-1],[$('.story-next'),index+1]]) {
+    link.hidden=!collection[target];
+    if(!link.hidden) link.href=chapterHash(target);
+  }
+}
 function route() {
-  page=['wall','likes'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  const hash=location.hash.slice(1);
+  const storyRoute=hash.match(/^story(?:\/(moguang))?(?:\/(\d+))?$/);
+  picker.open=false;
+  page=storyRoute?'story':['wall','likes'].includes(hash)?hash:'home';
   modal.close();
   $('#home').hidden=page!=='home';
-  $('#gallery').hidden=page==='home';
-  const section=page==='home'?'#home':'#wall';
-  $$('nav a').forEach(a=>a.classList.toggle('active',a.hash===section));
-  if(page!=='home') renderWall();
+  $('#story').hidden=page!=='story';
+  $('#gallery').hidden=!onWall();
+  const section=onWall()?'#wall':`#${page}`;
+  $$('nav > a').forEach(a=>a.classList.toggle('active',a.hash===section));
+  picker.querySelector('summary').classList.toggle('active',page==='story');
+  if(onWall()) renderWall();
+  if(storyRoute) {
+    selectCollection(!!storyRoute[1]);
+    const index=Number(storyRoute[2]);
+    renderStory(collection[index]?index:0);
+  }
+  $$('.story-options a').forEach(link=>{
+    if(page==='story' && link.hash===storyBase) link.setAttribute('aria-current','true');
+    else link.removeAttribute('aria-current');
+  });
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -203,6 +289,10 @@ window.addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
   const dir=e.key==='ArrowLeft'?-1:1;
   if(modal.open) preview(current+dir);
+  else if(page==='story' && !picker.open && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey && collection[chapter+dir]) {
+    e.preventDefault();
+    location.hash=chapterHash(chapter+dir);
+  }
 });
 route();
 if(!document.fullscreenEnabled) $('.tools').classList.add('no-full');
