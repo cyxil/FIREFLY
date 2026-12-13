@@ -203,8 +203,17 @@ function renderStory(index) {
     p.textContent=value;
     text.append(p);
   }
-  for(const value of story.paragraphs) {
-    if(value.trim()) paragraph(value);
+  // Standalone newlines separate passages; ignore them only in an empty chapter.
+  if(story.paragraphs.some(value=>value.trim())) {
+    for(const value of story.paragraphs) {
+      if(value.trim()) {
+        paragraph(value);
+        continue;
+      }
+      for(const char of value) {
+        if(char==='\n') text.append(document.createElement('br'));
+      }
+    }
   }
   if(story.summary) {
     paragraph('后续梗概','h3');
