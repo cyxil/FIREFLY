@@ -28,7 +28,14 @@ const opening = choices[Math.floor(Math.random() * choices.length)] ?? quotes[0]
 $('#quote').textContent = opening;
 try { sessionStorage.setItem('firefly-last-quote', opening); } catch {}
 const cover = window.covers?.dream || 'dream.webp';
-$('.art').style.setProperty('--pic', `url("assets/${encodeURIComponent(cover)}")`);
+const art = $('.art');
+const coverImage = new Image();
+coverImage.onload = () => {
+  // Tall, phone-shaped covers need a lower focal point than the original artwork.
+  art.classList.toggle('portrait', coverImage.naturalWidth / coverImage.naturalHeight < 0.6);
+  art.style.setProperty('--pic', `url("${coverImage.src}")`);
+};
+coverImage.src = `assets/${encodeURIComponent(cover)}`;
 
 function select(group, index) {
   $$(group+' button').forEach((button,i)=>{

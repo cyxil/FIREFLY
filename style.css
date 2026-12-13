@@ -162,6 +162,14 @@ nav a.active:after {
   mask-image: linear-gradient(90deg,transparent,#0002 14%,black 46%),linear-gradient(transparent,#000 12%,#000 88%,transparent);
   mask-composite: intersect;
 }
+.art.portrait {
+  inset: 0 0 0 auto;
+  width: min(62%, 120svh);
+  background-size: cover;
+  background-position: 50% 36%;
+  mask-repeat: no-repeat;
+  mask-image: linear-gradient(90deg,transparent 1%,#0002 10%,black 39%),linear-gradient(transparent,#000 12%,#000 88%,transparent);
+}
 .shade {
   background: linear-gradient(180deg,#020b1caa,transparent 22%,transparent 65%,#030e21ce),linear-gradient(90deg,#04152950,transparent 70%);
 }
@@ -458,6 +466,11 @@ dialog .close {
     gap: 10px;
   }
 }
+@media(min-width:841px) and (orientation:landscape) {
+  .art.portrait ~ .intro {
+    max-width: 46%;
+  }
+}
 @media(max-width:840px),(max-aspect-ratio:1/1) {
   header {
     height: 74px;
@@ -493,6 +506,20 @@ dialog .close {
     background-size: cover;
     background-position: 50% 0;
     mask-image: linear-gradient(transparent,#000 16%,#000 50%,transparent 90%);
+  }
+  .art.portrait {
+    inset: 6% 0 16%;
+    width: auto;
+    background-position: 50% 46%;
+    mask-image: linear-gradient(transparent,black 17%,black 57%,transparent 96%);
+  }
+  .art.portrait ~ .intro {
+    bottom: 3%;
+    min-height: 42%;
+    right: 6%;
+  }
+  .art.portrait ~ .intro #quote {
+    margin-bottom: 0;
   }
   .shade {
     background: linear-gradient(#030c20a6,transparent 28%,transparent 34%,#031120da 73%,#03112099);
