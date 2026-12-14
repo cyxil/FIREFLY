@@ -80,7 +80,7 @@ try {
 } catch {}
 let page, visible=[], current=0;
 const onWall = () => page==='wall' || page==='likes';
-const modal=$('dialog');
+const modal=$('#photo-viewer');
 const grid=$('.grid');
 const more=$('#more');
 let columns=[], heights=[], rendered=0;
@@ -329,15 +329,15 @@ function preview(index) {
   if(!modal.open) modal.showModal();
 }
 $('.caption .like').onclick=()=>toggle(visible[current]);
-$('dialog .close').onclick=()=>modal.close();
+modal.querySelector('.close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal) modal.close()};
 modal.onclose=()=>{
   if(modal.open) return;
   releaseOriginal();
   if(page==='likes'&&visible.some(p=>!liked.has(p.id))) renderWall(Math.max(40,rendered));
 };
-$('dialog .prev').onclick=()=>preview(current-1);
-$('dialog .forward').onclick=()=>preview(current+1);
+modal.querySelector('.prev').onclick=()=>preview(current-1);
+modal.querySelector('.forward').onclick=()=>preview(current+1);
 window.addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
   const dir=e.key==='ArrowLeft'?-1:1;

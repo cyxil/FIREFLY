@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 232">
+ <defs>
+ <linearGradient id="ink" x2="0.14" y2="1"><stop stop-color="#ffffff"/><stop offset=".58" stop-color="#f9fff8"/><stop offset="1" stop-color="#bdeee5"/></linearGradient>
+ <linearGradient id="mint" x2=".09" y2="1"><stop stop-color="#e3fff8"/><stop offset=".41" stop-color="#8cffeb"/><stop offset="1" stop-color="#14dfce"/></linearGradient>
+ <linearGradient id="tail"><stop stop-color="#8df9ec" stop-opacity="0"/><stop offset=".44" stop-color="#8df9ec"/><stop offset="1" stop-color="#fff4b7"/></linearGradient>
+ <path id="star" d="M0-32Q1-4 20 0 2 1 0 32-2 1-20 0-1-5 0-32"/>
+ <g id="name" fill-rule="evenodd">
+ <g fill="url(#ink)">
+ <path d="M9 27 61 21 57 9 84 4 87 18 113 16 121 1 151 0 142 14 194 8 177 28 132 32 122 44 100 46 105 34 89 35 90 45 67 47 65 37 20 43 32 38 1 41Z"/>
+ <path d="M24 53 175 40 187 49 165 76 141 77 149 60 43 70 34 86 6 88Z"/>
+ <path d="M33 85 79 80 78 68 107 64 106 77 154 73 146 127 103 130 101 149 131 146 124 134 149 131 175 167 145 176 140 164 3 184 18 178-9 181 2 157 75 152 76 132 49 135 47 141 21 143ZM54 101 51 116 78 113 78 98ZM106 96 104 111 123 109 126 94Z"/>
+ <path d="M276 9 318 0 299 69Q303 116 383 145L351 153 369 156 324 174Q287 149 274 103 260 148 158 187L188 167 170 173Q247 124 258 82Z"/>
+ <path d="M209 39Q236 52 238 71L213 99Q216 75 196 49ZM340 20 381 34Q345 71 304 82L325 59 311 67Z"/>
+ </g>
+ <g fill="url(#mint)">
+ <path d="M379 30 446 22 438 9 472 3 483 18 551 12 539 51 512 55 519 33 402 45 396 60 366 64Z"/>
+ <path d="M422 45 451 45Q432 82 363 92L389 77 365 85Q412 59 422 45ZM460 42 486 39 482 57 507 55 513 49 539 53 528 71 457 78 451 72Z"/>
+ <path d="M357 101 425 94 431 78 465 76 459 91 538 84 527 107 470 110Q477 128 548 147L518 153 537 156 490 173Q455 157 442 125 418 161 337 183L363 166 339 172Q397 145 415 114L348 120 360 113 337 115Z"/>
+ <path d="M568 25 736 12 720 155 711 171 677 177 687 165 578 175 575 182 545 188 559 69 560 99ZM592 45 580 152 689 144 703 36Z"/>
+ <path d="M598 55 636 52 637 46 659 44 658 50 698 47 696 60 656 63 655 70 692 67 690 79 653 82 652 90 691 87 684 129 675 136 654 138 657 123 665 122 669 103 651 104 646 142 624 144 628 106 586 110 589 96 630 92 631 84 594 87 596 75 633 72 634 65 596 68Z"/>
+ <path d="M470 79 490 74 501 86 481 90Z"/>
+ </g></g></defs>
+ <g transform="translate(46 13) skewX(-10) rotate(-1 370 90)">
+ <path d="M-42 126Q435 21 745 39L771 43Q408 20-42 126" fill="url(#tail)"/>
+ <use href="#name" x="-4" y="6" stroke="#002c39" stroke-width="6" opacity=".86"/><use href="#name"/>
+ <path d="m0 149 63-7-50 3m146-46 89-15-92 10m177 33 159-26-154 20M668 69l125-17-106 10M549 142 727 118l-195 23" fill="#052638" opacity=".8"/>
+ <path d="M15 162 219 121 2 167M442 82l331-46-55 10M331 151l386-46-351 45" fill="#fff" opacity=".6"/>
+ <path d="M-21 203Q325 135 719 170L764 175Q318 142-21 203" fill="url(#tail)"/>
+ <g fill="#fff1a8"><use href="#star" transform="translate(733 29) scale(1.15)"/><use href="#star" transform="translate(186 136) scale(.72)"/><use href="#star" transform="translate(756 9) scale(.32)"/></g>
+ </g>
+ <path d="M42 222h75l-8 3H35zm532 0h145l-18 3H563z" fill="#72e7da"/>
+ <text x="344" y="230" font-family="Arial,sans-serif" font-style="italic" text-anchor="middle" font-weight="700" font-size="20" letter-spacing="10" fill="#bdfbf3">FIREFLY BREAKOUT</text>
+</svg>

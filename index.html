@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>萤火之约 · Firefly</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="memory.css?v=3">
 </head>
 <body>
 <audio id="bgm" src="liuying.mp3" preload="none" loop></audio>
@@ -41,7 +42,7 @@
   <div class="shade"></div>
   <div id="dust"></div>
 <section class="intro">
-  <div class="kicker"><b>✦</b> 星核猎手 <em></em> STELLARON HUNTERS</div>
+  <div class="kicker"><button id="memory-star" type="button" aria-label="唤醒记忆" aria-haspopup="dialog" aria-controls="memory" title="唤醒记忆"><b aria-hidden="true">✦</b></button> 星核猎手 <em></em> STELLARON HUNTERS</div>
 <h1>流萤</h1>
   <span class="signature">Firefly</span>
 <div class="line">
@@ -142,7 +143,7 @@
   <div id="more" aria-hidden="true"></div>
   <p class="empty" hidden><span></span><a href="#wall">查看全部</a></p>
   </main>
-<dialog>
+<dialog id="photo-viewer">
   <button class="round close" aria-label="关闭"><svg><use href="#close"/></svg></button>
   <button class="round prev" aria-label="上一张"><svg><use href="#next"/></svg></button>
   <img class="original" alt="">
@@ -152,11 +153,27 @@
   <a class="download" download><svg><use href="#download"/></svg>下载原图</a>
   <button class="like"><svg><use href="#heart"/></svg></button></div>
   </dialog>
+<dialog id="memory" aria-label="萤火之约">
+  <form id="memory-quiz" autocomplete="off" hidden>
+    <button type="button" id="memory-close" aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <div class="memory-seal" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+      <ol class="memory-steps" aria-label="问答进度"><li>过去</li><li>现在</li><li>往后</li></ol>
+      <h2 id="memory-question" aria-live="polite"></h2>
+      <textarea id="memory-answer" aria-labelledby="memory-question" aria-describedby="memory-message" rows="2" maxlength="200" placeholder="写下你的回答……" enterkeyhint="send" spellcheck="false"></textarea>
+      <div id="memory-message" role="status"></div>
+      <button type="submit" class="memory-send">回应<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </form>
+  <div id="memory-passage" role="status" hidden>
+    <div class="passage-light" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+    <span>萤火突围</span>
+  </div>
+</dialog>
 <script src="photos/list.js"></script>
   <script src="stories.js"></script>
   <script src="stories-moguang.js"></script>
   <script src="audio/list.js?v=flac-1"></script>
   <script src="voices.js?v=flac-1"></script>
-  <script src="app.js?v=r2-1"></script>
+  <script src="app.js?v=memory-1"></script>
+  <script src="memory.js?v=3"></script>
   </body>
   </html>
