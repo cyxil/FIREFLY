@@ -3,7 +3,7 @@ const home=$('#home'), hud=$('#hud'), overlay=$('#overlay'), energy=$('#energy')
 const scoreString=n=>String(n).padStart(6,'0');
 const timeString=t=>`${String(floor(t/60)).padStart(2,'0')}:${String(floor(t)%60).padStart(2,'0')}`;
 const saveKey='firefly-breakout-v1';
-const cooldowns={sam:20,dash:1.28,groundPower:4.2,airPower:3.4};
+const cooldowns={sam:30,dash:1.28,groundPower:4.2,airPower:3.4};
 $('#sam-duration').textContent=cooldowns.sam;
 const samReady=()=>mode==='ground'&&P.samCd===0&&P.energy>=100;
 const seconds=time=>(Math.ceil(time*10)/10).toFixed(1)+'s';

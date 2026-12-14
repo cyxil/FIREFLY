@@ -11,8 +11,8 @@ const supplies=(()=>{
  function clear(){items.length=0}
  function drop(e){
   const air=mode==='air',elite=e.kind==='queen';
-  const chance=(.06+.07*min(1,S.time/120))*(air?.5:1);
-  if(!elite&&++S.dry<(air?24:14)&&random()>=chance)return;
+  const chance=(.05+.05*min(1,S.time/120))*(air?.5:1);
+  if(!elite&&++S.dry<(air?20:20)&&random()>=chance)return;
   S.dry=0;
   const options=[];
   if(P.hp<5)options.push(['health',P.hp<=2?7:4]);
