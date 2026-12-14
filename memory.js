@@ -43,7 +43,8 @@
     frame = game;
     game.title = '萤火突围';
     game.allowFullscreen = true;
-    game.src = 'game/index.html';
+    // Share the public game URL; file:// needs an explicit filename.
+    game.src = offline ? 'game/index.html' : 'game/';
     const animate = justAnswered && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const celebrate = justAnswered && result === 'perfect';
     const current = () => dialog.open && frame === game;
