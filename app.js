@@ -20,13 +20,18 @@ const quotes = [
   '飞蛾扑火，不是渴望光芒，\n是要穿过火焰，点燃自己，发出最热烈的光',
   '我的命运不会坠入黑暗，\n我会自己照亮身边的所有'
 ];
-// Randomize the opening line without changing the cover or repeating the last line.
+// Use the same no-repeat rule for manual changes and page reloads.
 let lastQuote;
 try { lastQuote = sessionStorage.getItem('firefly-last-quote'); } catch {}
-const choices = quotes.filter(text => text !== lastQuote);
-const opening = choices[Math.floor(Math.random() * choices.length)] ?? quotes[0];
-$('#quote').textContent = opening;
-try { sessionStorage.setItem('firefly-last-quote', opening); } catch {}
+function changeQuote() {
+  const choices = quotes.filter(text => text !== lastQuote);
+  lastQuote = choices[Math.floor(Math.random() * choices.length)] ?? quotes[0];
+  $('#quote').textContent = lastQuote;
+  try { sessionStorage.setItem('firefly-last-quote', lastQuote); } catch {}
+}
+changeQuote();
+$('#change-quote').addEventListener('click', changeQuote);
+
 const cover = window.covers?.dream || 'dream.webp';
 const art = $('.art');
 const coverImage = new Image();
