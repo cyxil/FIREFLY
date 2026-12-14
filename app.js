@@ -54,13 +54,19 @@ for (const [x,y,size] of [[5,34,4],[23,17,3],[34,70,4],[40,25,6],[28,84,7],[3,76
   $('#dust').append(light);
 }
 
+// Only published sites use R2. file:// and local development stay offline-capable.
+const publishedHosts = ['xn--qzw410c.wiki', 'www.xn--qzw410c.wiki', 'cyxil.github.io'];
+const mediaBase = publishedHosts.includes(location.hostname) ? 'https://cdn.xn--qzw410c.wiki/' : '';
+
 // Ignore nested paths even when an older gallery index is cached.
 const pictures = (window.photos || [])
   .filter(({path})=>!/[\\/]/.test(path))
   .map(({path:filename,thumb,width,height})=>{
-    const src='photos/'+encodeURIComponent(filename);
-    return {src,filename,width,height,
-      thumb:thumb ? `thumbs/${thumb}` : src};
+    const name=encodeURIComponent(filename);
+    const id='photos/'+name; // Keep the original localStorage keys across CDN migrations.
+    const src=mediaBase ? mediaBase+'image/'+name : id;
+    const thumbBase=mediaBase ? mediaBase+'image/thumbs/' : 'thumbs/';
+    return {id,src,filename,width,height,thumb:thumb ? thumbBase+encodeURIComponent(thumb) : src};
   });
 
 // Shuffle only once per page load, so likes and back navigation keep their order.
@@ -80,12 +86,12 @@ const more=$('#more');
 let columns=[], heights=[], rendered=0;
 const hearts=new Map();
 function mark(btn,photo) {
-  const on=liked.has(photo.src);
+  const on=liked.has(photo.id);
   btn.setAttribute('aria-pressed',on);
   btn.setAttribute('aria-label',on?'取消收藏':'收藏');
 }
 function toggle(photo) {
-  if(liked.has(photo.src)) liked.delete(photo.src); else liked.add(photo.src);
+  if(liked.has(photo.id)) liked.delete(photo.id); else liked.add(photo.id);
   try {localStorage.setItem('firefly-stars',JSON.stringify([...liked]));} catch {}
   if(modal.open) mark($('.caption .like'),photo);
   if(hearts.has(photo)) mark(hearts.get(photo),photo);
@@ -138,7 +144,7 @@ function columnCount() {
 function renderWall(size=40) {
   const favorites=page==='likes';
   select('.filters',favorites?1:0);
-  visible=favorites?pictures.filter(p=>liked.has(p.src)):pictures;
+  visible=favorites?pictures.filter(p=>liked.has(p.id)):pictures;
   $('.empty').hidden=visible.length>0;
   $('.empty span').textContent=favorites?'还没有收藏，点亮照片上的爱心，把喜欢的瞬间留在这里。':'照片墙还没有照片。';
   $('.empty a').hidden=!favorites;
@@ -268,16 +274,46 @@ $$('.filters button').forEach((btn,i)=>btn.onclick=()=>{location.hash=i?'likes':
 const original=$('.original');
 const statusLabel=$('.load-state');
 const download=$('.download');
-// Local file origins may block the download attribute. Open the untouched file instead.
-if(location.protocol==='file:') {
-  download.target='_blank';
+// One request per CDN original. A blob URL supports both preview and cross-origin download.
+let originalRequest, originalURL;
+function releaseOriginal() {
+  originalRequest?.abort();
+  originalRequest=null;
+  original.removeAttribute('src');
+  download.removeAttribute('href');
+  if(originalURL) URL.revokeObjectURL(originalURL);
+  originalURL=null;
+}
+function showOriginal(photo,url,openOnly=false) {
+  original.src=url;
+  download.href=url;
   download.rel='noopener';
-  download.title='打开原图后按 Ctrl + S 或右键另存为';
-  download.lastChild.textContent='打开原图';
+  download.target=openOnly?'_blank':'_self';
+  download.title=openOnly?'打开原图后按 Ctrl + S 或右键另存为':'下载原图';
+  download.lastChild.textContent=openOnly?'打开原图':'下载原图';
+  if(openOnly) download.removeAttribute('download');
+  else download.download=photo.filename;
+}
+async function loadOriginal(photo) {
+  if(!mediaBase) return showOriginal(photo,photo.src,location.protocol==='file:');
+  const request=originalRequest=new AbortController();
+  download.lastChild.textContent='加载中…';
+  try {
+    const response=await fetch(photo.src,{signal:request.signal});
+    if(!response.ok) throw new Error('Original unavailable');
+    const data=await response.blob();
+    if(request.signal.aborted) return;
+    originalURL=URL.createObjectURL(data);
+    showOriginal(photo,originalURL);
+  } catch {
+    // Even if CORS is unavailable, allow normal image display and manual saving.
+    if(!request.signal.aborted) showOriginal(photo,photo.src,true);
+  }
 }
 function preview(index) {
   current=(index+visible.length)%visible.length;
   const photo=visible[current];
+  releaseOriginal();
   statusLabel.hidden=false;
   statusLabel.textContent='正在加载原图…';
   original.hidden=true;
@@ -287,9 +323,7 @@ function preview(index) {
     statusLabel.hidden=true;
   };
   original.onerror=()=>{ statusLabel.textContent='原图加载失败，请检查文件或网络'; };
-  original.src=photo.src;
-  download.href=photo.src;
-  if(location.protocol!=='file:') download.download=photo.filename;
+  loadOriginal(photo);
   $('.caption span').textContent=`${current+1} / ${visible.length}`;
   mark($('.caption .like'),photo);
   if(!modal.open) modal.showModal();
@@ -298,8 +332,9 @@ $('.caption .like').onclick=()=>toggle(visible[current]);
 $('dialog .close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal) modal.close()};
 modal.onclose=()=>{
-  original.removeAttribute('src');
-  if(page==='likes'&&visible.some(p=>!liked.has(p.src))) renderWall(Math.max(40,rendered));
+  if(modal.open) return;
+  releaseOriginal();
+  if(page==='likes'&&visible.some(p=>!liked.has(p.id))) renderWall(Math.max(40,rendered));
 };
 $('dialog .prev').onclick=()=>preview(current-1);
 $('dialog .forward').onclick=()=>preview(current+1);
@@ -340,5 +375,5 @@ audioButton.onclick = async () => {
   }
 };
 
-const voices = createVoiceArchive(music);
+const voices = createVoiceArchive(music,mediaBase);
 route();

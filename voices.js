@@ -1,6 +1,6 @@
 'use strict';
 
-function createVoiceArchive(music) {
+function createVoiceArchive(music, mediaBase = '') {
   const root = document.querySelector('#voice');
   const find = selector => root.querySelector(selector);
   const player = find('.voice-player');
@@ -17,7 +17,7 @@ function createVoiceArchive(music) {
   const heard = new Set();
   const lastBatches = new Map();
   const batchSize = 4;
-  let collection, selected, audio, activeCard, frame;
+  let collection, audioBase, selected, audio, activeCard, frame;
 
   function clock(seconds) {
     const whole = Math.ceil(seconds);
@@ -94,7 +94,7 @@ function createVoiceArchive(music) {
   }
 
   function createAudio() {
-    const clip = new Audio(`audio/${encodeURIComponent(collection.folder)}/${encodeURIComponent(selected.file)}`);
+    const clip = new Audio(audioBase + encodeURIComponent(selected.file));
     const start = Number(seek.value) / 1000;
     if (start > 0 && start < 1) clip.currentTime = start * selected.duration;
     clip.onplaying = () => {
@@ -190,6 +190,8 @@ function createVoiceArchive(music) {
       clips.replaceChildren();
       return;
     }
+    const folder = mediaBase ? (key === 'moguang' ? 'moguang' : 'liuying') : collection.folder;
+    audioBase = `${mediaBase}audio/${encodeURIComponent(folder)}/`;
     find('#voice-name').textContent = collection.folder;
     drawBatch(true);
   }

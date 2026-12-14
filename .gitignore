@@ -3,3 +3,12 @@ README.*
 *.bat
 *.cmd
 *.log
+
+# Media is synced to R2 separately. Keep the site manifests in Git.
+/photos/*
+!/photos/list.js
+/thumbs/
+/audio/*/*.wav
+/audio/*/*.lab
+*.dpapi
+__pycache__/
