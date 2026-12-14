@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081827">
 <title>萤火突围 · Firefly Breakout</title>
-<link rel="stylesheet" href="game.css?v=3">
+<link rel="stylesheet" href="game.css?v=4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -30,8 +30,10 @@
     <div class="clock"><span id="timer">00:00</span><small id="level"></small></div>
     <div id="points"></div><div id="combo"></div>
     <button id="energy"><svg><use href="#wing"/></svg><div><span id="charge"></span><span id="percent"></span><div class="bar"><div></div></div></div></button>
-    <div id="keyboard"><span><kbd>A</kbd><kbd>D</kbd><b>移动</b></span><span><kbd>W</kbd><b id="up">二段跳</b></span><span><kbd>J</kbd><b id="atk">连击</b></span><span><kbd>K</kbd><b>冲刺</b></span><span><kbd>L</kbd><b id="skill">弧光斩</b></span></div>
-    <div id="touch"><div class="pad"><i></i></div><button data-key="j"><svg><use href="#strike"/></svg></button><button data-key="k"><svg><use href="#boost"/></svg></button><button data-key="w"><svg><use href="#rise"/></svg></button><button data-key="l">✦</button></div>
+    <div id="keyboard"><span><kbd>A</kbd><kbd>D</kbd><b>移动</b></span><span><kbd>W</kbd><b id="up">二段跳</b></span><span><kbd>J</kbd><b id="atk">连击</b></span>
+      <span class="ability" id="dash-key"><kbd>K</kbd><b>冲刺</b><small>就绪</small></span>
+      <span class="ability" id="power-key"><kbd>L</kbd><b id="skill">弧光斩</b><small>就绪</small></span></div>
+    <div id="touch"><div class="pad"><i></i></div><button data-key="j"><svg><use href="#strike"/></svg></button><button data-key="k" aria-label="冲刺"><svg><use href="#boost"/></svg><small hidden></small></button><button data-key="w"><svg><use href="#rise"/></svg></button><button data-key="l" aria-label="强击"><b>✦</b><small hidden></small></button></div>
   </div>
   <section id="home">
     <div class="art"></div><div class="shade"></div><canvas id="motes"></canvas>
@@ -59,7 +61,7 @@
     <article id="guide" class="panel" hidden>
       <button class="x" aria-label="关闭指南"><svg><use href="#close"/></svg></button>
       <small>FIELD MANUAL</small><h2>作战指南</h2>
-      <div class="modes"><div><b>01　流萤 · 地面战</b><p>击破虫群积蓄能量。蓄满后按空格或点能量条，启动装甲并恢复一点生命。</p></div><div><b>02　萨姆 · 空战</b><p>移动准星锁定虫群，击破延长燃烧。能量耗尽自动降落，也可主动过载清场。</p></div></div>
+      <div class="modes"><div><b>01　流萤 · 地面战</b><p>满能量时按空格或点能量条变身，恢复一点生命。落地后冷却 <strong id="sam-duration"></strong> 秒，期间仍可积蓄能量。</p></div><div><b>02　萨姆 · 空战</b><p>移动准星锁定虫群，击破延长燃烧。能量耗尽自动降落，也可主动过载清场。</p></div></div>
       <div class="bindings"><div><kbd>A D</kbd> 左右移动　<kbd>W</kbd> 二段跳　<kbd>S</kbd> 下落</div><div><kbd>W A S D</kbd> 空中移动 · 支持方向键</div><div><kbd>J</kbd> 按住攻击　<kbd>K</kbd> 冲刺　<kbd>L</kbd> 强击</div><div><kbd>空格</kbd> 变身 / 过载　<kbd>Esc</kbd> 暂停</div></div>
       <p class="touchHelp">左侧摇杆移动，右侧按住斩击，轻点跳跃、冲刺或强击。点击能量条变身或过载。</p>
       <div class="loot"><b>♥ 生命 +1</b><b>◇ 无敌 3 秒</b><b>ϟ 能量 +8% / 空战 +4%</b></div>
@@ -70,5 +72,5 @@
     <article class="panel" id="result" hidden><small id="recordLabel">MISSION REPORT</small><h2>作战结束</h2><div id="final"></div><div id="stats"></div><div class="actions"><button id="restart" class="main">再次作战</button><button class="sub leave">返回标题</button></div></article>
   </section>
 </div>
-<script src="assets/swarm.js"></script><script src="art.js"></script><script src="hero.js"></script><script src="flight.js"></script><script src="supplies.js"></script><script src="game.js?v=3"></script>
+<script src="assets/swarm.js"></script><script src="art.js"></script><script src="hero.js"></script><script src="flight.js"></script><script src="supplies.js"></script><script src="game.js?v=4"></script>
 </body></html>

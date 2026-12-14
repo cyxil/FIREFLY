@@ -39,7 +39,7 @@ h1{margin: .72em 0 .64em -4.3%;font-size:1.8em;line-height:0;filter:drop-shadow(
 #energy{bottom:3.8%;left:3%;width:26%;padding:.55em 1.25em;background:#07132ec7;border:1px solid #72e9df70;transform:skew(-6deg);font-size:1.18cqw;color:#aaffee}
 #energy svg{stroke:none;width:2.3em;height:2.3em}#energy>div{flex:auto;text-align:left;font-weight:700;letter-spacing:.06em}#percent{float:right}.bar{height:.52em;margin-top:.34em;background:#45647785;overflow:hidden}.bar div{height:100%;background:currentColor;box-shadow:0 0 10px currentColor}#energy.ready{animation:ready .8s infinite alternate;color:#ffedac;border-color:#ffe3a3}.flying #energy{color:#ffdf94;border-color:#ffdb94}
 @keyframes ready{to{box-shadow:0 0 24px #ffc14f91;background:#55452fe3}}
-#keyboard{display:flex;bottom:5.1%;right:3%;gap:1.7em;align-items:center;font-size:1.12cqw}#keyboard span{display:flex;align-items:center;gap:.34em}#keyboard b{font-weight:500}kbd{font:600 1em var(--face);display:inline-block;text-align:center;min-width:1.7em;padding:.28em .35em;border:1px solid #9edbde73;background:#10243bb5;border-radius:.3em;color:#defcff;line-height:1.15}.cooldown{opacity:.5}
+#keyboard{display:flex;bottom:5.1%;right:3%;gap:1.7em;align-items:center;font-size:1.12cqw}#keyboard span{display:flex;align-items:center;gap:.34em}#keyboard b{font-weight:500}kbd{font:600 1em var(--face);display:inline-block;text-align:center;min-width:1.7em;padding:.28em .35em;border:1px solid #9edbde73;background:#10243bb5;border-radius:.3em;color:#defcff;line-height:1.15}
 body.playing .tools{right:2.8%;top:16%;gap:.6cqw}body.playing .tools button{width:3.25cqw;font-size:1.25cqw}body.playing #full{display:none}
 #overlay{display:grid;place-items:center;z-index:4;background:#010b18b5;backdrop-filter:blur(10px)}.panel{width:min(92cqw,660px,115cqh);max-height:95cqh;overflow:auto;padding:2.3em 2.6em;position:relative;background:linear-gradient(145deg,#112f42fa,#071323fa 75%);border:1px solid #92e3df80;border-radius:1em;text-align:center;font-size:clamp(12px,min(1.7cqw,2.2cqh),17px);box-shadow:0 0 60px #01071775;touch-action:pan-y}.panel>small{font:600 .78em var(--face);letter-spacing:.32em;color:var(--mint)}.panel h2{font-size:2em;margin:.24em 0 .8em;letter-spacing:.16em}.x{position:absolute;right:1em;top:1em;border:none;background:transparent}.panel .actions{justify-content:center}.panel .main,.panel .sub{min-width:9em}
 .modes,.bindings,#stats{display:grid;grid-template-columns:1fr 1fr;text-align:left;gap:1em 1.5em}.modes b{color:var(--mint)}.modes div+div b{color:var(--gold)}.modes p,.note,.touchHelp{line-height:1.7;color:#c1d7e4;font-size:.92em}.bindings,#stats{border-block:1px solid #94deee38;padding:1.4em 0;font-size:.9em}.note{margin:1.3em 0}#final{color:var(--gold);font:italic 700 3.75em var(--face);letter-spacing:.06em}#stats{margin:1.4em 0 2em;color:#bad3df}#stats b{float:right;font-size:1.16em;color:white}
@@ -75,3 +75,15 @@ body.playing .tools{right:2.8%;top:16%;gap:.6cqw}body.playing .tools button{widt
 #reward-description strong{color:var(--mint)}
 @media(max-height:410px){#memory-reward{padding:1em}#memory-reward>svg{width:2em;height:2em}#reward-title{margin:.35em 0}#reward-description{margin-bottom:.8em;line-height:1.65}}
 @media(prefers-reduced-motion:no-preference){#memory-reward[open]{animation:reward-in .28s ease-out} @keyframes reward-in{from{opacity:0;transform:translateY(10px)}}}
+
+/* Skill timers: fixed-width labels prevent the key row from shifting. */
+#keyboard .ability{position:relative;padding:.5em .66em;gap:.56em;background:#07172ee0;border:1px solid #8ee6de52;border-radius:.42em;overflow:hidden}
+#keyboard .ability::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--mint) var(--recovered,100%),#344364 0)}
+.ability small{width:2.9em;text-align:right;font-weight:700;font-size:1em;color:var(--mint)}
+.ability.cooldown small,#energy.cooldown #charge{color:var(--gold)}
+.ability.cooldown kbd,.ability.cooldown b{opacity:.68}
+#energy.cooldown svg{opacity:.55}
+#touch .cooldown{background:#05162bea;border-color:transparent}
+#touch .cooldown::before{content:'';position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(var(--mint) var(--recovered),#597089 0);mask:radial-gradient(closest-side,transparent 84%,#000 88%)}
+#touch .cooldown :is(svg,b){opacity:.16}
+#touch .cooldown small{position:absolute;inset:0;display:grid;place-items:center;color:#fff3c3;font-size:.76em;font-weight:700}

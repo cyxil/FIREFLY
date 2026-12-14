@@ -3,6 +3,10 @@ const home=$('#home'), hud=$('#hud'), overlay=$('#overlay'), energy=$('#energy')
 const scoreString=n=>String(n).padStart(6,'0');
 const timeString=t=>`${String(floor(t/60)).padStart(2,'0')}:${String(floor(t)%60).padStart(2,'0')}`;
 const saveKey='firefly-breakout-v1';
+const cooldowns={sam:20,dash:1.28,groundPower:4.2,airPower:3.4};
+$('#sam-duration').textContent=cooldowns.sam;
+const samReady=()=>mode==='ground'&&P.samCd===0&&P.energy>=100;
+const seconds=time=>(Math.ceil(time*10)/10).toFixed(1)+'s';
 let best=0,sound=true,fullStart=false;
 // Only the archive embeds the quiz. Opening game/index.html directly still works.
 if(window.parent!==window){
@@ -127,7 +131,9 @@ function start(){
  land(false);say('go');last=performance.now();
 }
 function land(returning=true){
- setMode('ground');P.energy=0;Object.assign(P,{x:640,y:floorY,vx:0,vy:0,grounded:true,jumps:0,chain:0,dir:1,drop:0,motion:newHeroMotion()});spawn=1.7;
+ setMode('ground');P.energy=0;
+ P.samCd=returning?cooldowns.sam:0;
+ Object.assign(P,{x:640,y:floorY,vx:0,vy:0,grounded:true,jumps:0,chain:0,dir:1,drop:0,motion:newHeroMotion()});spawn=1.7;
  if(returning){pulse(640,585,mint,490);sparks(640,540,mint,60);shake=13;flash=.65;P.safe=2.3;announce('装甲解除  ·  返回地面')}
  else if(fullStart)charge(100);
  else announce('击破虫群  ·  积蓄能量');
@@ -159,8 +165,25 @@ function end(){
  panel('result');tone(300,55,.85,.24);say('retry');
 }
 function announce(msg){banner=msg;notice=2.1}
+// Keep the keyboard and touch indicators tied to the same skill, not DOM order.
+function skillIndicator(id,key){
+ const desktop=$(id),button=$(`#touch [data-key=${key}]`);
+ const label=desktop.querySelector('small'),counter=button.querySelector('small');
+ return (remaining,duration)=>{
+  const cooling=remaining>0;
+  const value=cooling?seconds(remaining):'就绪';
+  if(label.textContent===value)return;
+  label.textContent=value;counter.hidden=!cooling;
+  counter.textContent=cooling?value.slice(0,-1):'';
+  for(const el of [desktop,button]){
+   el.classList.toggle('cooldown',cooling);
+   el.style.setProperty('--recovered',`${100*(1-remaining/duration)}%`);
+  }
+ };
+}
+const showDash=skillIndicator('#dash-key','k'),showPower=skillIndicator('#power-key','l');
 function updateHud(){
- const air=mode==='air',full=!air&&P.energy>=100;
+ const air=mode==='air',ready=samReady();
  $('#timer').textContent=timeString(S.time);$('#points').textContent=scoreString(S.score);$('#level').textContent='威胁等级 '+String(S.level).padStart(2,'0');
  $('#combo').textContent=S.combo>1?`${S.combo} 连击  ×${multiplier()}`:'';
  if($('#hearts').dataset.hp!==String(P.hp)){
@@ -168,24 +191,25 @@ function updateHud(){
  }
  $('#protection').hidden=!P.shield;
  if(P.shield)$('#protection').textContent=`无敌  ${(Math.ceil(P.shield*10)/10).toFixed(1)} s`;
- $('#percent').textContent=Math.ceil(P.energy)+'%';$('.bar div').style.width=P.energy+'%';energy.classList.toggle('ready',full);
+ $('#percent').textContent=Math.ceil(P.energy)+'%';$('.bar div').style.width=P.energy+'%';energy.classList.toggle('ready',ready);
+ energy.classList.toggle('cooldown',P.samCd>0);
  const space=matchMedia('(pointer:coarse)').matches?'点击':'空格';
- $('#charge').textContent=full?`${space} · 启动萨姆`:air?`${space} · 过载降落`:'装甲能量';
- for(const [n,k,cd] of [[3,'k',P.dashCd],[4,'l',P.power]]){
-  $(`#keyboard span:nth-child(${n})`).classList.toggle('cooldown',cd>0);$(`[data-key=${k}]`).classList.toggle('cooldown',cd>0);
- }
+ $('#charge').textContent=air?`${space} · 过载降落`:P.samCd>0?`萨姆冷却 ${seconds(P.samCd)}`:ready?`${space} · 启动萨姆`:'装甲能量';
+ showDash(P.dashCd,cooldowns.dash);
+ showPower(P.power,air?cooldowns.airPower:cooldowns.groundPower);
 }
 function sparks(x,y,color,n=14){for(let i=0;i<n;i++){let a=random()*TAU,v=rand(45,390);dustFX.push({x,y,dx:cos(a)*v,dy:sin(a)*v,color,life:rand(.16,.62),size:rand(1.6,5)})}}
 function pulse(x,y,col,size){rings.push({x,y,col,size,t:0})}
 function popup(x,y,str,col){labels.push({x,y,str,col,t:.75})}
 function multiplier(){return 1+min(4,floor(S.combo/8))}
 const groundEnergy={normal:4,ram:5,spit:5,queen:12};
+function announceReady(){
+ announce('能量充满  ·  启动萨姆');
+ for(let i=0;i<3;i++)tone(440*(1+i*.5),660*(1+i*.5),.38,.2,'sine',i*.1);
+}
 function charge(amount){
  const previous=P.energy;P.energy=min(100,previous+amount);
- if(mode==='ground'&&previous<100&&P.energy===100){
-  announce('能量充满  ·  启动萨姆');
-  for(let i=0;i<3;i++)tone(440*(1+i*.5),660*(1+i*.5),.38,.2,'sine',i*.1);
- }
+ if(previous<100&&samReady())announceReady();
 }
 function kill(e,canDrop=true){
  if(!e.active)return;e.active=false;const air=mode==='air';S[mode]++;S.combo++;S.record=max(S.record,S.combo);S.chainTime=3.8;
@@ -235,7 +259,7 @@ function groundFoe(e,dt){
  if(hypot(e.x-P.x,e.y-P.y+46)<e.r+21){hurt();if(!queen){e.x-=e.dir*64;e.y-=24}}
 }
 function dash(x,y){
- P.dash=.17;P.dashCd=1.28;P.safe=max(.32,P.safe);P.dx=x;P.dy=y;shake=3;tone(640,65,.21,.11,'triangle');
+ P.dash=.17;P.dashCd=cooldowns.dash;P.safe=max(.32,P.safe);P.dx=x;P.dy=y;shake=3;tone(640,65,.21,.11,'triangle');
 }
 function groundAttack(){
  P.cd=.29;P.chain=(P.chain+1)%3;
@@ -248,7 +272,10 @@ function groundAttack(){
 }
 function ground(dt){
  const [x,y]=axes();const old=P.y,previousX=P.x;
- if(pressed.has('space')&&P.energy>=100){takeoff();return}
+ if(pressed.has('space')){
+  if(samReady()){takeoff();return}
+  if(P.samCd>0)announce(P.energy>=100?'能量已满  ·  等待萨姆冷却':'萨姆冷却中  ·  仍可积蓄能量');
+ }
  if(x)P.dir=Math.sign(x);
  if(pressed.has('k')&&P.dashCd<=0)dash(P.dir,0);
  if(pressed.has('w')&&P.jumps<2){P.vy=-790;P.jumps++;P.grounded=false;P.drop=0;pulse(P.x,P.y,mint,38);tone(450,960,.14,.08)}
@@ -262,7 +289,7 @@ function ground(dt){
  stepHeroMotion(P,dt,abs(P.x-previousX));
  if((down('j')||pressed.has('j'))&&P.cd<=0)groundAttack();
  if(pressed.has('l')&&P.power<=0){
-   P.power=4.2;P.safe=max(P.safe,.43);swingHero(P.motion,3);shake=7;pulse(P.x,P.y-48,mint,260);tone(110,920,.32,.14,'triangle');
+   P.power=cooldowns.groundPower;P.safe=max(P.safe,.43);swingHero(P.motion,3);shake=7;pulse(P.x,P.y-48,mint,260);tone(110,920,.32,.14,'triangle');
    for(const e of foes)if(hypot(e.x-P.x,e.y-P.y+48)<265)hit(e,7);
    shots=shots.filter(a=>!a.bad);for(const d of [-1,1])shots.push({x:P.x,y:P.y-44,vx:d*900,vy:-108,r:99,life:1.35,damage:5,hits:new Set()});
  }
@@ -326,7 +353,7 @@ function flight(dt){
    if(lock)hit(lock,2);tone(650,180,.087,.046,'triangle');
  }
  if(pressed.has('l')&&P.power<=0){
-   P.power=3.4;P.safe=1;shake=7;flash=.28;tone(70,850,.4,.16,'triangle');
+   P.power=cooldowns.airPower;P.safe=1;shake=7;flash=.28;tone(70,850,.4,.16,'triangle');
    for(const e of foes.filter(e=>!e.passed).sort((a,b)=>a.dist-b.dist).slice(0,6)){
      beams.push({x:640+P.x*453,y:479+P.y*132,tx:e.x,ty:e.y,life:.38});hit(e,10);
    }
@@ -339,6 +366,10 @@ function update(dt){
  if(mode==='fall'){if(age>1.16)land();pressed.clear();return}
  S.time+=dt;S.level=1+floor(S.time/19);S.chainTime-=dt;if(S.chainTime<=0)S.combo=0;
  for(const k of ['dash','dashCd','safe','shield','cd','power'])P[k]=max(0,P[k]-dt);
+ if(mode==='ground'&&P.samCd>0){
+  P.samCd=P.samCd<=dt+1e-8?0:P.samCd-dt;
+  if(samReady())announceReady();
+ }
  supplies.update(dt);
  if(mode==='ground')ground(dt);else flight(dt);pressed.clear();if(!active())return;
  for(const p of dustFX){p.life-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=dt*240}
@@ -360,8 +391,9 @@ function groundDraw(){
   else{g.scale(Math.sign(s.vx),1);g.beginPath();g.arc(-s.r*.8,0,s.r*1.22,-1,1);g.arc(-s.r*1.45,0,s.r*1.57,.72,-.72,true);g.fillStyle=mint;g.shadowColor='#42ffea';g.shadowBlur=22;g.fill()}
   g.restore();
  }
- flare(g,P.x,P.y-39,90,mint,P.energy>=100?.55:.18);
- if(P.energy>=100){for(let i=0;i<7;i++)star(g,P.x+cos(age*3+i)*54,P.y-55+sin(age*4+i)*61,4,gold)}
+ const ready=samReady();
+ flare(g,P.x,P.y-39,90,mint,ready?.55:.18);
+ if(ready){for(let i=0;i<7;i++)star(g,P.x+cos(age*3+i)*54,P.y-55+sin(age*4+i)*61,4,gold)}
  supplies.draw();hero(P,age);supplies.barrier(P.x,P.y-62,77);
 }
 function hpBar(e,w,y){
