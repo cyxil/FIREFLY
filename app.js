@@ -238,11 +238,15 @@ function route() {
   const hash=location.hash.slice(1);
   const storyRoute=hash.match(/^story(?:\/(moguang))?(?:\/(\d+))?$/);
   picker.open=false;
-  page=storyRoute?'story':['wall','likes'].includes(hash)?hash:'home';
+  const voiceRoute=hash.match(/^voice(?:\/(moguang))?$/);
+  page=storyRoute?'story':voiceRoute?'voice':['wall','likes'].includes(hash)?hash:'home';
   modal.close();
   $('#home').hidden=page!=='home';
   $('#story').hidden=page!=='story';
   $('#gallery').hidden=!onWall();
+  $('#voice').hidden=!voiceRoute;
+  if(voiceRoute) voices.show(voiceRoute[1] || 'firefly');
+  else voices.stop();
   const section=onWall()?'#wall':`#${page}`;
   $$('nav > a').forEach(a=>a.classList.toggle('active',a.hash===section));
   picker.querySelector('summary').classList.toggle('active',page==='story');
@@ -308,7 +312,6 @@ window.addEventListener('keydown',e=>{
     location.hash=chapterHash(chapter+dir);
   }
 });
-route();
 if(!document.fullscreenEnabled) $('.tools').classList.add('no-full');
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 
@@ -336,3 +339,6 @@ audioButton.onclick = async () => {
     audioButton.setAttribute('aria-label', audioButton.title);
   }
 };
+
+const voices = createVoiceArchive(music);
+route();
