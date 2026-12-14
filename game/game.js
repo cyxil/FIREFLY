@@ -150,6 +150,8 @@ function fly(){
    const queen=spawnAir(0,-.35,34,'queen');queen.boss=true;queen.hp=queen.total=65+S.level*4;
    announce('虫群首领  ·  躲避红色锁定区');
  }
+ // The first air frame can render before flight() runs.
+ for(const e of foes)airPoint(e);
 }
 function descend(overload){
  if(overload){for(const e of foes)if(e.active&&!e.passed&&!e.boss)kill(e,false);tone(950,40,1,.34,'sawtooth')}
