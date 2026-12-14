@@ -8,7 +8,7 @@
   const normalize = text => text.normalize('NFKC').replace(/[\p{P}\s]/gu, '');
   const key = 'firefly-memory-v1';
   const offline = location.protocol === 'file:';
-  const star = $('#memory-star'), dialog = $('#memory'), form = $('#memory-quiz');
+  const dialog = $('#memory'), form = $('#memory-quiz');
   const passage = $('#memory-passage');
   const input = $('#memory-answer'), message = $('#memory-message');
   const steps = $$('.memory-steps li');
@@ -71,7 +71,7 @@
     game.focus();
     if (celebrate) game.contentWindow.postMessage('memory:celebrate', targetOrigin);
   }
-  star.onclick = () => {
+  memoryQuote.onclick = () => {
     try { result = localStorage.getItem(key); } catch {}
     resumeMusic = !music.paused;
     if (resumeMusic) music.pause();

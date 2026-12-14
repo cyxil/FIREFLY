@@ -20,13 +20,27 @@ const quotes = [
   '飞蛾扑火，不是渴望光芒，\n是要穿过火焰，点燃自己，发出最热烈的光',
   '我的命运不会坠入黑暗，\n我会自己照亮身边的所有'
 ];
+// The rare line is separate so adding normal quotes won't change its odds.
+const memoryChance = 0.05;
+const memoryQuote = document.createElement('button');
+memoryQuote.type = 'button';
+memoryQuote.id = 'memory-quote';
+memoryQuote.setAttribute('aria-haspopup', 'dialog');
+memoryQuote.setAttribute('aria-controls', 'memory');
+memoryQuote.textContent = '烧绝净尽是格拉默铁骑的荣耀，\n正如「命运」，无可违逆；\n但在那之前，我仍有选择的权利。';
+
 // Use the same no-repeat rule for manual changes and page reloads.
 let lastQuote;
 try { lastQuote = sessionStorage.getItem('firefly-last-quote'); } catch {}
 function changeQuote() {
-  const choices = quotes.filter(text => text !== lastQuote);
-  lastQuote = choices[Math.floor(Math.random() * choices.length)] ?? quotes[0];
-  $('#quote').textContent = lastQuote;
+  if (lastQuote !== memoryQuote.textContent && Math.random() < memoryChance) {
+    lastQuote = memoryQuote.textContent;
+    $('#quote').replaceChildren(memoryQuote);
+  } else {
+    const choices = quotes.filter(text => text !== lastQuote);
+    lastQuote = choices[Math.floor(Math.random() * choices.length)] ?? quotes[0];
+    $('#quote').textContent = lastQuote;
+  }
   try { sessionStorage.setItem('firefly-last-quote', lastQuote); } catch {}
 }
 changeQuote();

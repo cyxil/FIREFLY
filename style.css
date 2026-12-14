@@ -683,7 +683,12 @@ dialog .close {
     background-position: 100% 14%;
   }
 }
+@media(orientation:portrait) and (max-height:699px) {
+  #home {min-height:560px;}
+  #quote {min-height:4lh;}
+}
 @media(max-height:720px) and (min-width:841px) {
+  #home {min-height:500px;}
   header {
     height: 80px;
   }
