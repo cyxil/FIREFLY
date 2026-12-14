@@ -9,6 +9,7 @@ README.*
 !/photos/list.js
 /thumbs/
 /audio/*/*.wav
+/audio/*/*.flac
 /audio/*/*.lab
 *.dpapi
 __pycache__/

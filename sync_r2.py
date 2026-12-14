@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
+from build_voices import AUDIO_FORMATS, preferred_clips
+
 ROOT = Path(__file__).resolve().parent
 DEST = 'r2:liuyingwiki'
 IMAGES = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'}
@@ -35,7 +37,7 @@ def plan():
     ]
     for key, folder, target in [('firefly', '流萤', 'liuying'), ('moguang', '流萤·末光', 'moguang')]:
         names = [row['file'] for row in voices[key]['entries']]
-        groups.append((f'audio/{folder}', f'audio/{target}', names, {'.wav'}))
+        groups.append((f'audio/{folder}', f'audio/{target}', names, AUDIO_FORMATS))
 
     for local, remote, names, extensions in groups:
         folder = ROOT / local
@@ -51,7 +53,10 @@ def plan():
             if path.is_symlink() or not path.is_file() or not path.stat().st_size:
                 raise ValueError(f'文件不存在、为空或为链接：{path}')
         if local != 'thumbs':
-            actual = {p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in extensions}
+            files = [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in extensions]
+            if local.startswith('audio/'):
+                files = preferred_clips(files).values()
+            actual = {p.name for p in files}
             if actual != set(names):
                 raise ValueError(f'{local} 与清单不一致，请先更新照片墙或角色语音。')
         yield folder, f'{DEST}/{remote}', names

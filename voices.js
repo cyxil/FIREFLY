@@ -83,6 +83,9 @@ function createVoiceArchive(music, mediaBase = '') {
   function select(entry, card = null) {
     if (audio || activeCard) stop();
     selected = entry;
+    // Very short FLAC streams may have no seekable frame beyond the start.
+    seek.disabled = entry.duration < 1;
+    seek.title = seek.disabled ? '不足一秒的语音仅支持从头播放' : '';
     activeCard = card;
     line.textContent = entry.text;
     total.textContent = clock(entry.duration);
@@ -96,7 +99,7 @@ function createVoiceArchive(music, mediaBase = '') {
   function createAudio() {
     const clip = new Audio(audioBase + encodeURIComponent(selected.file));
     const start = Number(seek.value) / 1000;
-    if (start > 0 && start < 1) clip.currentTime = start * selected.duration;
+    if (!seek.disabled && start > 0 && start < 1) clip.currentTime = start * selected.duration;
     clip.onplaying = () => {
       if (audio !== clip) return;
       heard.add(selected);
@@ -120,6 +123,10 @@ function createVoiceArchive(music, mediaBase = '') {
   }
 
   function playOrPause() {
+    if (audio?.ended && seek.disabled) {
+      progress(0);
+      audio = null;
+    }
     if (!audio) audio = createAudio();
     const clip = audio;
     if (!clip.paused) {
@@ -135,6 +142,7 @@ function createVoiceArchive(music, mediaBase = '') {
 
   toggle.onclick = line.onclick = playOrPause;
   seek.oninput = () => {
+    if (seek.disabled) return;
     const fraction = Number(seek.value) / 1000;
     if (audio) audio.currentTime = fraction * (audio.duration || selected.duration);
     progress(fraction);

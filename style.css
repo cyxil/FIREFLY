@@ -1151,6 +1151,7 @@ dialog .close {
   opacity: 0;
   cursor: pointer;
 }
+#voice-seek:disabled {cursor: default;}
 .voice-track:focus-within {outline: 1px solid var(--accent); outline-offset: 5px;}
 .voice-times,.voice-duration {color: var(--muted); font: 14px Calibri,sans-serif; font-variant-numeric: tabular-nums;}
 .voice-times {position: absolute; top: calc(100% + 7px); justify-content: space-between; width: 100%;}
