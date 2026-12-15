@@ -147,7 +147,7 @@ function setMode(next){
 function start(){
  unlock();panel('');clearInput();document.body.classList.add('playing');paused=false;home.hidden=true;$('#pauseGame').hidden=false;
  S={fate:newFate(),time:0,score:0,ground:0,air:0,forms:0,combo:0,dodges:0,finalKills:0,record:0,chainTime:0,level:1,dry:0,nextShield:0};P={hp:5,maxHp:5,energy:0,shield:0};eliteAt=38;beat=beatWait=flash=0;
- archive.begin();land(false);say('go');last=performance.now();
+ syncRegion(0,false);archive.begin();land(false);say('go');last=performance.now();
 }
 function land(returning=true){
  setMode('ground');P.energy=0;P.finishResult=null;
@@ -218,7 +218,11 @@ function skillIndicator(id,key){
 const showDash=skillIndicator('#dash-key','k'),showPower=skillIndicator('#power-key','l');
 function updateHud(canDodge=groundThreat()){
  const air=mode==='air',ready=samReady();
- $('#timer').textContent=timeString(S.time);$('#points').textContent=scoreString(S.score);$('#level').textContent='威胁等级 '+String(S.level).padStart(2,'0');
+ // Keep achievement banners clear of the player on the raised central ledge.
+ const medal=$('#medal-notice');
+ if(medal.hidden)medal.style.left='';
+ else if(!medal.style.left)medal.style.left=air?'50%':P.x>=640?'23%':'77%';
+ $('#timer').textContent=timeString(S.time);$('#points').textContent=scoreString(S.score);$('#level').textContent=regions[region.index].name+'  ·  威胁 '+String(S.level).padStart(2,'0');
  $('#combo').textContent=S.combo>1?`${S.combo} 连击  ×${multiplier()}`:'';
  const health=`${P.hp}/${P.maxHp}`;
  if($('#hearts').dataset.hp!==health){
@@ -445,7 +449,10 @@ function ground(dt){
  P.x=clamp(P.x+P.vx*dt,30,1250);P.vy+=dt*(y>.5?3400:2050);if(P.dash<=0)P.y+=P.vy*dt;
  if(P.y<135){P.y=135;P.vy=max(0,P.vy)}
  let resting=floorY;
- if(P.vy>=0&&P.drop<=0)for(const [a,h,w] of ledges)if(old<=h&&P.x>=a-7&&P.x<=a+w+7)resting=min(h,resting);
+ if(P.vy>=0&&P.drop<=0)for(let i=0;i<ledges.length;i++){
+  const [a,h,w]=ledges[i];
+  if((old<=previousTops[i]||old===h)&&P.x>=a-7&&P.x<=a+w+7)resting=min(h,resting);
+ }
  if(P.y>=resting){P.y=resting;P.vy=P.jumps=0;P.grounded=true}else{P.grounded=false;P.jumps=max(1,P.jumps)}
  stepHeroMotion(P,dt,abs(P.x-previousX));
  if(P.strike&&P.motion.stroke.time>=.12)connectSwing();
@@ -545,6 +552,7 @@ function update(dt){
  if(S.time+1e-8>=S.fate.next){
   S.time=max(S.time,S.fate.next);updateHud();offerFate();return;
  }
+ syncRegion(S.time);
  supplies.update(dt);
  if(mode==='ground')ground(dt);else flight(dt);pressed.clear();if(!active())return;
  for(const p of impacts)p.life-=dt;
@@ -661,10 +669,11 @@ function drawDescent(){
  const skyFade=smoothStep(.12,.61,t),pullback=1-smoothStep(.43,descentTime,t);
  if(skyFade<1)airScene(clock,P.x,P.y,1+.4*smoothStep(0,.46,t));
  if(skyFade>0){
-  // Match the planets across the two views before pulling back to gameplay scale.
+  // Match the original orbital view, or pull back around the new horizon.
   const zoom=1+.42*pullback;
+  const orbital=region.index===0?1:region.from===0?1-region.blend:0;
   g.save();g.globalAlpha=skyFade;
-  g.translate(814+(101-P.x*37)*pullback,237-(175+P.y*20)*pullback);
+  g.translate(814+(101*orbital-P.x*37)*pullback,237-(175*orbital+P.y*20)*pullback);
   g.scale(zoom,zoom);g.translate(-814,-237);
   groundScene(S.time+t-descentTime,640);g.restore();
  }

@@ -85,7 +85,9 @@ function applyFate(id){
 function offerFate(){
  const f=S.fate;
  f.choices=drawFate();
- $('#fate-time').textContent=timeString(f.next);f.next+=fateRules.interval;
+ const destination=regionAt(f.next);
+ $('#fate-time').textContent=timeString(f.next)+(destination!==region.index?'　·　前往 '+regions[destination].name:'');
+ f.next+=fateRules.interval;
  const row=$('#fate-cards');row.replaceChildren();
  for(const [index,card] of f.choices.entries()){
   const btn=document.createElement('button');

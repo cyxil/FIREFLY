@@ -168,8 +168,7 @@ const Mecha=(()=>{
 // The pilot flies toward +Z; rocks, enemies and particles advance toward the camera.
 const flightDust=Array.from({length:210},()=>[noise()*130-65,noise()*68-34,noise()*95,noise()]);
 function project(x,y,z){let k=680/max(.4,z);return [640+x*k,278+y*k,k]}
-function airScene(t,px,py,planetScale=1){
- g.imageSmoothingEnabled=true;
+function orbitalSky(px,py,planetScale){
  rect(g,grad(g,0,720,'#040a20','#18376a','#277494','#776295','#181733','#050f27'),0,0,1280,720);
  g.save();g.translate(-px*37,-py*20);
  for(const [x,y,l] of dust)star(g,x*1380,y*318,l*2,'#b7f4ff');
@@ -179,6 +178,10 @@ function airScene(t,px,py,planetScale=1){
  for(let n=0;n<8;n++){g.beginPath();g.ellipse(0,0,400+n*8,37+n*2,0,0,Math.PI);g.lineWidth=n===2?6:1;g.strokeStyle='#f7e0cc77';g.stroke()}
  g.restore();g.restore();
  flare(g,640,278,360,'#ffa8af',.43);flare(g,640,278,114,'#ffedcd',.62);
+}
+function airScene(t,px,py,planetScale=1){
+ g.imageSmoothingEnabled=true;
+ drawLandscape(t,px,true,py,planetScale);
  for(const [u,v,d,k] of flightDust){
    const z=95-(d+t*(k>.84?13:23))%95,[x,y,f]=project(u-px*1.5,v-py,z);
    if(x< -145||x>1420||y< -120||y>840)continue;
@@ -189,8 +192,15 @@ function airScene(t,px,py,planetScale=1){
  }
  // Traveling luminous perspective grid below the clouds.
  const haze=grad(g,330,390,'#5672a400','#1019349c','#011424');rect(g,haze,0,330,1280,390);
- for(let i=-15;i<=15;i++){
-   line(g,'#72ddd938',1,640+i*22,346,640+i*180-px*120,770);
-   const y=335+490/((i+15-t*5%1)+1.25);line(g,'#87fffb36',1,0,y,1280,y);
+ function grid(index,opacity){
+  const color=regions[index].grid+'42';
+  g.save();g.globalAlpha*=opacity;
+  for(let i=-15;i<=15;i++){
+   line(g,color,1,640+i*22,346,640+i*180-px*120,770);
+   const y=335+490/((i+15-t*5%1)+1.25);line(g,color,1,0,y,1280,y);
+  }
+  g.restore();
  }
+ if(region.blend<1)grid(region.from,1-region.blend);
+ grid(region.index,region.blend);
 }

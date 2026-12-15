@@ -25,6 +25,11 @@ const supplies=(()=>{
   items.push({type,x:clamp(e.x,air?215:32,air?1065:1248),y:clamp(e.y,air?117:109,air?463:558),
    vy:-158,age:0,life:air?5:9,landed:false,pulled:false});
  }
+ function carry(ledge,left,width){
+  for(const item of items)if(item.support===ledge&&!item.pulled){
+   item.x=ledge[0]+(item.x-left)*ledge[2]/width;item.y=ledge[1]-26;
+  }
+ }
  function collect(type,x,y,air){
   let message;
   if(type==='health'){P.hp++;message='生命 +1'}
@@ -53,10 +58,13 @@ const supplies=(()=>{
     item.x=mix(item.x,x,pull);item.y=mix(item.y,y,pull);
    }else if(!air&&!item.landed){
     item.vy+=dt*640;
-    let base=floorY-26;
-    for(const [a,h,w] of ledges)if(item.x>=a&&item.x<=a+w&&item.y<=h-26)base=min(base,h-26);
+    let base=floorY-26,support=null;
+    for(let j=0;j<ledges.length;j++){
+     const [a,h,w]=ledges[j];
+     if(item.x>=a&&item.x<=a+w&&item.y<=previousTops[j]-26&&h-26<base){base=h-26;support=ledges[j]}
+    }
     item.y+=item.vy*dt;
-    if(item.y>=base){item.y=base;item.landed=true}
+    if(item.y>=base){item.y=base;item.landed=true;item.support=support}
    }
   }
  }
@@ -86,5 +94,5 @@ const supplies=(()=>{
   }
   g.restore();
  }
- return {clear,drop,update,draw,barrier};
+ return {clear,drop,update,draw,barrier,carry};
 })();
