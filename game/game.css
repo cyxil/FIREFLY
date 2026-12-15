@@ -87,3 +87,10 @@ body.playing .tools{right:2.8%;top:16%;gap:.6cqw}body.playing .tools button{widt
 #touch .cooldown::before{content:'';position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(var(--mint) var(--recovered),#597089 0);mask:radial-gradient(closest-side,transparent 84%,#000 88%)}
 #touch .cooldown :is(svg,b){opacity:.16}
 #touch .cooldown small{position:absolute;inset:0;display:grid;place-items:center;color:#fff3c3;font-size:.76em;font-weight:700}
+/* The same pre-dash test drives both the desktop and touch cue. */
+#keyboard #dash-key.dodge-alert,#touch [data-key=k].dodge-alert{
+ color:#fff4d0;background:#5a390ee8;border-color:var(--gold);box-shadow:0 0 1em #ffbc4f99,inset 0 0 .7em #ffc44b4d
+}
+#dash-key.dodge-alert :is(kbd,small){color:var(--gold)}
+#keyboard #dash-key.dodge-alert::after{background:var(--gold)}
+#touch [data-key=k].dodge-alert::before{content:'✦';position:absolute;right:-.12em;top:-.35em;color:var(--gold);text-shadow:0 0 6px #ff9c29}

@@ -14,6 +14,18 @@
   const steps = $$('.memory-steps li');
   let result, index, perfect, frame, resumeMusic = false;
 
+  const shortcut = $('#memory-star');
+  function syncShortcut() {
+    try { result = localStorage.getItem(key); } catch {}
+    shortcut.hidden = result !== 'passed' && result !== 'perfect';
+    shortcut.classList.toggle('perfect', result === 'perfect');
+    $('#memory-spark').hidden = !shortcut.hidden;
+  }
+  syncShortcut();
+  window.addEventListener('storage', event => {
+    if (!dialog.open && (event.key === key || event.key === null)) syncShortcut();
+  });
+
   function showQuestion() {
     steps.forEach((step, i) => {
       step.classList.toggle('answered', i < index);
@@ -71,8 +83,7 @@
     game.focus();
     if (celebrate) game.contentWindow.postMessage('memory:celebrate', targetOrigin);
   }
-  memoryQuote.onclick = () => {
-    try { result = localStorage.getItem(key); } catch {}
+  shortcut.onclick = memoryQuote.onclick = () => {
     resumeMusic = !music.paused;
     if (resumeMusic) music.pause();
     dialog.showModal();
@@ -105,6 +116,7 @@
     // Only a completed attempt replaces the last result. Never store the input text.
     result = perfect ? 'perfect' : 'passed';
     try { localStorage.setItem(key, result); } catch {}
+    syncShortcut();
     input.value = '';
     play(true);
   };

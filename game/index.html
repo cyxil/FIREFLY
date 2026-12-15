@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081827">
 <title>萤火突围 · Firefly Breakout</title>
-<link rel="stylesheet" href="game.css?v=4">
+<link rel="stylesheet" href="game.css?v=6">
+<link rel="stylesheet" href="archive.css?v=1">
+<link rel="stylesheet" href="fate.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -28,7 +30,8 @@
   <div id="hud" hidden>
     <div class="life"><div class="portrait"></div><div><strong id="identity">流萤</strong><span id="phase"></span><div id="hearts"></div><span id="protection" hidden></span></div></div>
     <div class="clock"><span id="timer">00:00</span><small id="level"></small></div>
-    <div id="points"></div><div id="combo"></div>
+    <div id="medal-notice" role="status" hidden></div>
+    <div id="resolve" hidden></div><div id="points"></div><div id="combo"></div>
     <button id="energy"><svg><use href="#wing"/></svg><div><span id="charge"></span><span id="percent"></span><div class="bar"><div></div></div></div></button>
     <div id="keyboard"><span><kbd>A</kbd><kbd>D</kbd><b>移动</b></span><span><kbd>W</kbd><b id="up">二段跳</b></span><span><kbd>J</kbd><b id="atk">连击</b></span>
       <span class="ability" id="dash-key"><kbd>K</kbd><b>冲刺</b><small>就绪</small></span>
@@ -43,14 +46,17 @@
       <h1><img src="assets/title.svg" alt="萤火突围"></h1>
       <p id="briefing">迎击真蛰虫潮，积蓄能量，化身<span>萨姆</span>。</p>
       <div class="actions"><button class="main" id="start"><svg><use href="#play"/></svg>开始作战<i></i></button><button class="sub" id="help"><svg><use href="#book"/></svg>作战指南</button></div>
+      <div id="route-hint" hidden>下次点首页「星核猎手」旁的<strong> ✦ 星星</strong> 即可进入</div>
     </div>
     <div id="archive-links" hidden>
       <button id="retry-quiz" type="button">重新答题</button><i></i>
       <button id="back-home" type="button">返回首页</button>
     </div>
-    <div class="record"><svg><use href="#cup"/></svg>最高得分<strong id="best">000000</strong></div>
+    <div class="record"><svg><use href="#cup"/></svg>最高得分<strong id="best">000000</strong>
+      <button class="archive-open" aria-haspopup="dialog"><svg><use href="#wing"/></svg>纪念档案 <span class="archive-count"></span></button>
+    </div>
   </section>
-  <div class="tools"><button id="volume" aria-label="关闭声音" title="关闭声音"><svg><use href="#sound"/></svg></button><button id="full" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button><button id="pauseGame" title="暂停 (Esc)" aria-label="暂停" hidden><svg><use href="#pause"/></svg></button></div>
+  <div class="tools"><button id="voice-toggle" aria-pressed="true" title="关闭角色语音" aria-label="关闭角色语音"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/><path class="off" d="m3 3 18 18"/></svg></button><button id="volume" aria-label="关闭声音" title="关闭声音"><svg><use href="#sound"/></svg></button><button id="full" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button><button id="pauseGame" title="暂停 (Esc)" aria-label="暂停" hidden><svg><use href="#pause"/></svg></button></div>
   <dialog id="memory-reward" class="panel" aria-labelledby="reward-title" aria-describedby="reward-description">
     <svg aria-hidden="true"><use href="#wing"/></svg>
     <h2 id="reward-title">恭喜你，唤醒了完整的记忆！</h2>
@@ -58,19 +64,37 @@
     <form method="dialog"><button class="main">我知道了</button></form>
   </dialog>
   <section id="overlay" hidden>
+    <article id="archive" class="panel" role="dialog" aria-labelledby="archive-title" hidden>
+      <button class="x" id="archive-close" aria-label="关闭纪念档案"><svg><use href="#close"/></svg></button>
+      <div class="archive-head">
+        <small>FIREFLY　/　MEMORIES</small>
+        <h2 id="archive-title">纪念档案</h2>
+        <div id="archive-summary"></div>
+      </div>
+      <div class="archive-body">
+        <div class="archive-line">隐藏成就 <strong class="archive-count"></strong><i></i><span id="archive-storage">仅保存在此浏览器</span></div>
+        <ul id="medals"></ul>
+      </div>
+    </article>
+    <article id="fate" role="dialog" aria-modal="true" aria-labelledby="fate-title" hidden>
+      <div class="fate-chapter"><i></i> <span id="fate-time"></span> <i></i></div>
+      <h2 id="fate-title" tabindex="-1">命运的抉择</h2>
+      <p>选择一项强化，持续至本局结束</p>
+      <div id="fate-cards"></div>
+    </article>
     <article id="guide" class="panel" hidden>
       <button class="x" aria-label="关闭指南"><svg><use href="#close"/></svg></button>
       <small>FIELD MANUAL</small><h2>作战指南</h2>
-      <div class="modes"><div><b>01　流萤 · 地面战</b><p>满能量时按空格或点能量条变身，恢复一点生命。落地后冷却 <strong id="sam-duration"></strong> 秒，期间仍可积蓄能量。</p></div><div><b>02　萨姆 · 空战</b><p>移动准星锁定虫群，击破延长燃烧。能量耗尽自动降落，也可主动过载清场。</p></div></div>
-      <div class="bindings"><div><kbd>A D</kbd> 左右移动　<kbd>W</kbd> 二段跳　<kbd>S</kbd> 下落</div><div><kbd>W A S D</kbd> 空中移动 · 支持方向键</div><div><kbd>J</kbd> 按住攻击　<kbd>K</kbd> 冲刺　<kbd>L</kbd> 强击</div><div><kbd>空格</kbd> 变身 / 过载　<kbd>Esc</kbd> 暂停</div></div>
-      <p class="touchHelp">左侧摇杆移动，右侧按住斩击，轻点跳跃、冲刺或强击。点击能量条变身或过载。</p>
+      <div class="modes"><div><b>01　流萤 · 地面战</b><p>满能量时按空格或点能量条变身，恢复一点生命。落地后冷却 <strong id="sam-duration"></strong> 秒，期间仍可积蓄能量。</p></div><div><b>02　萨姆 · 空战</b><p>能量耗尽自动降落。终结技在能量超过 30% 时全屏攻击，否则在准星处爆发。剩余能量越多，本次击破加分越多（如 80% 能量加 80%）。</p></div></div>
+      <div class="bindings"><div><kbd>A D</kbd> 左右移动　<kbd>W</kbd> 二段跳　<kbd>S</kbd> 下落</div><div><kbd>W A S D</kbd> 空中移动 · 支持方向键</div><div><kbd>J</kbd> 按住攻击　<kbd>K</kbd> 冲刺　<kbd>L</kbd> 强击</div><div><kbd>空格</kbd> 变身 / 终结技　<kbd>Esc</kbd> 暂停</div></div>
+      <p class="touchHelp">左侧摇杆移动，右侧按住斩击，轻点跳跃、冲刺或强击。点击能量条变身或释放终结技。</p>
       <div class="loot"><b>♥ 生命 +1</b><b>◇ 无敌 3 秒</b><b>ϟ 能量 +8% / 空战 +4%</b></div>
-      <p class="note">击破虫群有机会掉落补给，战斗越久越常见。地面靠近拾取，空中用准星吸附。躲开红色预警，连续击破可提高得分倍率。</p>
+      <p class="note"><strong>极限闪避</strong>　流萤头顶亮起金星时冲刺，或在空战受击前一瞬冲刺，短暂放慢时间，地面回能 8%、空战 4%，2.5 秒内下一击双倍伤害。补给靠近拾取，空中用准星吸附。<br><strong>命运的抉择</strong>　每分钟三选一，暂停可查看本局强化。</p>
       <button class="main" id="ok">明白了</button>
     </article>
-    <article id="pausePanel" class="panel" hidden><small>PAUSED</small><h2>作战暂停</h2><div class="actions"><button id="resume" class="main">继续作战</button><button class="sub leave">返回标题</button></div></article>
-    <article class="panel" id="result" hidden><small id="recordLabel">MISSION REPORT</small><h2>作战结束</h2><div id="final"></div><div id="stats"></div><div class="actions"><button id="restart" class="main">再次作战</button><button class="sub leave">返回标题</button></div></article>
+    <article id="pausePanel" class="panel" hidden><small>PAUSED</small><h2>作战暂停</h2><ul id="fate-list" hidden></ul><p id="fate-next"></p><div class="actions"><button id="resume" class="main">继续作战</button><button class="sub leave">返回标题</button></div></article>
+    <article class="panel" id="result" hidden><small id="recordLabel">MISSION REPORT</small><h2>作战结束</h2><div id="final"></div><div id="stats"></div><button class="archive-open" aria-haspopup="dialog"><svg><use href="#wing"/></svg>纪念档案 <span class="archive-count"></span></button><div class="actions"><button id="restart" class="main">再次作战</button><button class="sub leave">返回标题</button></div></article>
   </section>
 </div>
-<script src="assets/swarm.js"></script><script src="art.js"></script><script src="hero.js"></script><script src="flight.js"></script><script src="supplies.js"></script><script src="game.js?v=5"></script>
+<script src="assets/swarm.js"></script><script src="art.js"></script><script src="hero.js?v=4"></script><script src="flight.js?v=4"></script><script src="supplies.js?v=2"></script><script src="combat.js?v=3"></script><script src="archive.js?v=2"></script><script src="fate.js?v=1"></script><script src="game.js?v=13"></script>
 </body></html>

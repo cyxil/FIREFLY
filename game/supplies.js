@@ -15,7 +15,7 @@ const supplies=(()=>{
   if(!elite&&++S.dry<(air?20:20)&&random()>=chance)return;
   S.dry=0;
   const options=[];
-  if(P.hp<5)options.push(['health',P.hp<=2?7:4]);
+  if(P.hp<P.maxHp)options.push(['health',P.hp<=2?7:4]);
   if(S.time>=S.nextShield)options.push(['shield',3]);
   if(P.energy<100)options.push(['energy',air?2:4]);
   if(!options.length)return;
@@ -30,8 +30,8 @@ const supplies=(()=>{
   if(type==='health'){P.hp++;message='生命 +1'}
   if(type==='shield'){P.shield=3;message='无敌 3 秒'}
   if(type==='energy'){
-   const value=min(100-P.energy,air?4:8);
-   charge(value);message=`能量 +${Math.round(value*10)/10}%`;
+   const value=charge(air?4:8);
+   message=`能量 +${Math.round(value*10)/10}%`;
   }
   const color=colors[type];
   sparks(x,y,color,9);pulse(x,y,color,60);
@@ -45,7 +45,7 @@ const supplies=(()=>{
    const item=items[i];item.age+=dt;item.life-=dt;
    if(item.life<=0){items.splice(i,1);continue}
    const d=hypot(item.x-x,item.y-y);
-   const useful=item.type==='health'?P.hp<5:item.type==='energy'?P.energy<100:!P.shield;
+   const useful=item.type==='health'?P.hp<P.maxHp:item.type==='energy'?P.energy<100:!shieldTime();
    if(useful&&item.age>.28&&d<(air?132:114))item.pulled=true;
    if(item.pulled&&useful){
     if(d<34){collect(item.type,x,y,air);items.splice(i,1);continue}
@@ -75,8 +75,8 @@ const supplies=(()=>{
   }
  }
  function barrier(x,y,r){
-  if(!P.shield)return;
-  g.save();g.translate(x,y);g.rotate(S.time*1.7);g.globalAlpha=min(1,P.shield*3);
+  if(!shieldTime())return;
+  g.save();g.translate(x,y);g.rotate(S.time*1.7);g.globalAlpha=min(1,shieldTime()*3);
   const glow=g.createRadialGradient(0,0,r*.68,0,0,r);
   glow.addColorStop(0,'#6ecaff00');glow.addColorStop(1,'#76caff55');
   g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle=glow;g.fill();ring(g,0,0,r,'#8cefff',2);

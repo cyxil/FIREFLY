@@ -114,3 +114,21 @@
   @keyframes memory-bloom {from{transform:scale(.55);opacity:.2}65%{transform:scale(1.1)}}
   @keyframes memory-sparks {from{scale:.3;opacity:0}40%{opacity:1}to{scale:2.1;opacity:0}}
 }
+
+/* The unlocked star occupies the same space as the original decoration. */
+#memory-star {position:relative;color:var(--mint);letter-spacing:inherit}
+#memory-star.perfect {color:#ffe09d}
+#memory-star::before {
+  content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;
+  transform:translate(-50%,-50%);
+}
+#memory-star b {display:block;text-shadow:0 0 10px currentColor}
+#memory-star:focus-visible {outline:1px solid currentColor;outline-offset:4px}
+#memory-star:is(:hover,:focus-visible) b {filter:brightness(1.35)}
+@media(prefers-reduced-motion:no-preference){
+  #memory-star b {animation:memory-twinkle 2.8s ease-in-out infinite}
+  @keyframes memory-twinkle {
+    0%,100% {opacity:.68;transform:scale(.92);text-shadow:0 0 4px currentColor}
+    48% {opacity:1;transform:scale(1.16);text-shadow:0 0 5px #fff,0 0 15px currentColor}
+  }
+}

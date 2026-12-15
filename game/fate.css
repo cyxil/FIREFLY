@@ -1,0 +1,53 @@
+/* A choice is drawn inside the game's landscape container, including rotated phones. */
+#overlay:has(#fate:not([hidden])){
+ background:radial-gradient(ellipse at 50% 42%,#12395488,#030b1dde 84%),#020b1a70;
+ backdrop-filter:blur(6px);
+}
+#fate{width:min(92cqw,138cqh,1090px);font-size:min(1.48cqw,2.28cqh,18px);text-align:center;isolation:isolate}
+#fate-title{font:600 2.35em/1.2 'Songti SC',SimSun,serif;letter-spacing:.22em;text-indent:.22em;margin:.25em 0;outline:none;text-shadow:0 0 20px #81fff954}
+.fate-chapter{display:flex;align-items:center;justify-content:center;gap:1em;font-weight:600;letter-spacing:.2em;color:var(--gold);font-variant-numeric:tabular-nums}
+.fate-chapter i{position:relative;height:1px;width:6.6em;background:linear-gradient(90deg,transparent,#ffdf998c)}
+.fate-chapter i:last-child{transform:rotate(180deg)}
+.fate-chapter i::after{content:'';position:absolute;right:0;top:-.2em;width:.4em;aspect-ratio:1;background:var(--gold);transform:rotate(45deg)}
+#fate p{margin:.65em auto 1.8em;color:#c5dae9;font-size:.88em;letter-spacing:.15em}
+#fate-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35em}
+.tier-0{--tint:#8bdbff;--deep:#164779}
+.tier-1{--tint:#d4b2ff;--deep:#533788}
+.tier-2{--tint:#ffdf95;--deep:#89532a}
+.fate-card{display:flex;flex-direction:column;justify-content:flex-start;gap:0;position:relative;padding:1.55em 1.2em 1.2em;
+ color:var(--tint);background:radial-gradient(ellipse at 50% 30%,var(--deep),transparent 55%),linear-gradient(170deg,#162c43,#091526 75%);
+ border:1px solid color-mix(in srgb,var(--tint) 65%,transparent);border-radius:.38em;overflow:hidden;box-shadow:0 .5em 1.8em #02051375;isolation:isolate}
+.fate-card::before{content:'';position:absolute;inset:.42em;z-index:-1;border:1px solid currentColor;opacity:.18;pointer-events:none}
+.fate-card::after{content:'';position:absolute;top:0;height:2px;width:45%;background:linear-gradient(90deg,transparent,currentColor 50%,transparent);filter:drop-shadow(0 1px 6px currentColor)}
+.fate-rarity{font-size:.8em;letter-spacing:.13em;font-weight:600}
+.fate-icon{position:relative;display:grid;place-items:center;width:7.1em;aspect-ratio:1;margin:2.35em auto 2.15em;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:50%;box-shadow:0 0 2.2em #07123b45,inset 0 0 1.4em #0713297a}
+.fate-icon::before{content:'';position:absolute;inset:-.57em;transform:rotate(-32deg) scale(1.45,.28);border-radius:50%;border:1px solid currentColor;opacity:.4;z-index:-1}
+.fate-icon::after{content:'';position:absolute;inset:5%;border:1px solid currentColor;transform:rotate(45deg);opacity:.51;background:#0611275c;z-index:-1}
+.fate-icon svg{height:64%;width:64%;stroke-width:2.35;fill:color-mix(in srgb,currentColor 12%,transparent);filter:drop-shadow(0 0 7px currentColor)}
+.fate-card strong{color:#f5fbff;font:600 1.26em/1.45 'Songti SC',SimSun,serif;letter-spacing:.045em;text-shadow:0 1px 7px #0006}
+.fate-desc{color:#c8dae7;font-size:.94em;line-height:1.7;min-height:5.5em;margin:.65em auto .85em;max-width:17em;text-wrap:pretty}
+.fate-key{display:flex;align-items:center;justify-content:center;gap:.6em;letter-spacing:.15em;border-top:1px solid #c9e5ff26;width:90%;margin-top:auto;padding:.95em 0 .1em;font-size:.88em}
+.fate-key kbd{font-size:.9em;border-color:currentColor;color:inherit;line-height:1;padding:.22em}
+.fate-card:focus-visible,.fate-card:hover{border-color:currentColor;box-shadow:0 0 1.25em var(--deep),inset 0 0 1.5em var(--deep);outline:none;filter:brightness(1.12)}
+#fate-list{padding:0;margin:0;text-align:left;list-style:none;overflow:auto;max-height:42cqh;overscroll-behavior:contain;touch-action:pan-y}
+#fate-list li{padding:.65em .5em;border-top:1px solid #b1e4f329;font-size:.9em}
+#fate-list b{color:var(--tint)}#fate-list small{display:block;color:#c0d7e6;line-height:1.5;margin-top:.25em}
+#fate-next{font-size:.83em;color:var(--mint);letter-spacing:.12em;margin:1em 0 1.5em}
+#resolve{position:absolute;left:3%;top:19.5%;font-size:1.25cqw;color:var(--gold);text-shadow:0 2px 4px #000;font-variant-numeric:tabular-nums}
+@media (pointer:coarse){.fate-key kbd{display:none}}
+@container (height < 520px){
+ #fate{width:min(94cqw,187cqh);font-size:clamp(11px,min(1.85cqw,3.25cqh),15px)}
+ #fate-title{font-size:1.7em;margin:.16em 0}
+ .fate-chapter{font-size:.82em}#fate p{margin:.24em auto .8em}
+ #fate-cards{gap:.85em}.fate-card{padding:1em .82em .85em}
+ .fate-icon{width:4.5em;margin:1.25em auto 1.15em}.fate-card strong{font-size:1.1em}
+ .fate-desc{font-size:.95em;line-height:1.5;min-height:4.55em;margin:.4em auto .5em}
+ .fate-key{padding-top:.55em}
+}
+@container (height < 350px){.fate-icon{width:3.6em;margin:1em auto}#fate p{display:none}#fate-title{margin-bottom:.5em}}
+@media(prefers-reduced-motion:no-preference){
+ .fate-card{transition:transform .19s ease-out,filter .2s,box-shadow .2s;animation:fate-arrive .27s ease-out backwards}
+ .fate-card:nth-child(2){animation-delay:.04s}.fate-card:nth-child(3){animation-delay:.08s}
+ .fate-card:is(:hover,:focus-visible){transform:translateY(-.36em)}
+ @keyframes fate-arrive{from{opacity:0;transform:translateY(1.4em)}}
+}

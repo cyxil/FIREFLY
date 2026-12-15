@@ -53,6 +53,34 @@ function sampleFrames(frames,time){
  return a.map((v,j)=>mix(v,b[j],u*u*(3-2*u))+.5*u*(1-u)*((1-u)*(b[j]-prev[j])-u*(next[j]-v)));
 }
 
+// Use the same pose for drawing and for the ground dodge, even between paint frames.
+function heroPose(p,t,brace=0){
+  const m=p.motion,{stride,run,air,rush,stroke}=m;
+  const dash=p.dash>0,breath=sin(t*3.6),step=sin(stride)*run;
+  const [,x,y,angle,tilt,power,blend]=stroke?sampleFrames(stroke.frames,stroke.time):guard;
+  const reach=clamp(power,0,1),guardWeight=clamp(blend,0,1);
+  const wind=.25+.12*breath+.9*m.wind+.16*run*sin(2*stride-.8)+reach*.24;
+  const recoil=p.recoil>0?sin(Math.PI*p.recoil/.22):0;
+  const lean=.06-.22*recoil+.16*run+.04*step+.1*air+.39*rush+.32*brace+tilt*(1-.65*rush);
+  const neutralHeight=Math.sqrt(33*33-(6+reach*8)**2)-.25;
+  const height=mix(mix(neutralHeight,26.8-2.2*cos(2*stride),run),30,air)-11*brace;
+  const bob=mix(34-height,10,rush);
+  const neck=-34+breath*(1-run)+.85*run*sin(2*stride-.6);
+  const headTilt=-lean*.72+.028*breath+.025*step;
+  return {dash,breath,step,x,y,angle,power,reach,guardWeight,wind,lean,height,bob,neck,headTilt};
+}
+function dodgeBody(p,t){
+ const {bob,lean,neck,headTilt}=heroPose(p,t);
+ const hipY=p.y+bob-37,dx=p.dir*sin(lean),dy=cos(lean);
+ const neckX=p.x-neck*dx,neckY=hipY+neck*dy,angle=lean+headTilt;
+ // Inset circles follow the face, chest and hips. Ignore hair, blade and afterimages.
+ return [
+  {x:neckX+p.dir*(3*cos(angle)+24*sin(angle)),y:neckY+3*sin(angle)-24*cos(angle),r:22},
+  {x:neckX-9*dx,y:neckY+9*dy,r:17},
+  {x:p.x+3*dx,y:hipY-3*dy,r:18}
+ ];
+}
+
 // Local rig: the feet anchor the sprite; the body pivots at the hips, the head at the collar.
 const hero=(()=>{
  const c=canvas(344,332),ink='#16162f',plum='#544860',shadow='#aaa3c1',white='#fffaf5',sea='#44dfcf',navy='#292842';
@@ -231,27 +259,21 @@ const hero=(()=>{
   const toe=run*lift*(.35-.52*i*sin(stride));
   leg(i*(6-4*run),h,k,-(h+k)*(1-.5*air)+toe);
  }
- return function hero(p,t){
-  const m=p.motion,{stride,run,air,rush,stroke}=m;
-  const dash=p.dash>0,breath=sin(t*3.6),step=sin(stride)*run;
-  const [,x,y,angle,tilt,power,blend]=stroke?sampleFrames(stroke.frames,stroke.time):guard;
-  const reach=clamp(power,0,1),guardWeight=clamp(blend,0,1);
-  const wind=.25+.12*breath+.9*m.wind+.16*run*sin(2*stride-.8)+reach*.24;
-  const lean=.06+.16*run+.04*step+.1*air+.39*rush+tilt*(1-.65*rush);
-  const neutralHeight=Math.sqrt(33*33-(6+reach*8)**2)-.25;
-  const height=mix(mix(neutralHeight,26.8-2.2*cos(2*stride),run),30,air);
-  const bob=mix(34-height,10,rush);
+ return function hero(p,t,brace=0){
+  const m=p.motion;
+  const {stride,run,air,rush,stroke}=m;
+  const {dash,breath,step,x,y,angle,power,reach,guardWeight,wind,lean,height,bob,neck,headTilt}=heroPose(p,t,brace);
   c.clearRect(0,0,344,332);c.lineJoin='round';c.lineCap='round';joint(140,181+bob);
   strideLeg(1,m,height,reach);strideLeg(-1,m,height,reach);
-  joint(0,-37,lean);c.translate(0,-34+breath*(1-run)+.85*run*sin(2*stride-.6));
+  joint(0,-37,lean);c.translate(0,neck);
   hair(wind,t);
   const handX=x+guardWeight*(4*step+7*rush-2*air);
-  const handY=y+guardWeight*(breath+2*step-3*run-5*rush);
-  const heading=angle+guardWeight*(.035*breath-.26*run+.1*step-.5*rush-.18*air);
+  const handY=y+guardWeight*(breath+2*step-3*run-5*rush-8*brace);
+  const heading=angle+guardWeight*(.035*breath-.26*run+.1*step-.5*rush-.18*air-.44*brace);
   balanceArm(m,breath);
   dress(wind*.11-lean*.55+.055*sin(t*7)+.1*run*sin(stride*2-1));
   jacket();
-  joint(0,0,-lean*.72+.028*breath+.025*step);head(!stroke&&!dash&&t%3.7>3.56,reach>.18||dash);c.restore();
+  joint(0,0,headTilt);head(!stroke&&!dash&&t%3.7>3.56,reach>.18||dash);c.restore();
   // Respect the actual wrist height even at the lowest point of a stride.
   const length=63+43*power;
   const wristY=c.getTransform().transformPoint({x:handX,y:handY}).y;
@@ -262,7 +284,15 @@ const hero=(()=>{
   c.restore();c.restore();
   g.save();g.translate(round(p.x),round(p.y));g.scale(p.dir,1);
   if(p.grounded){g.fillStyle='#080e29a6';g.beginPath();g.ellipse(0,1,37,5,0,0,TAU);g.fill()}
-  if(dash){for(let i=3;i>0;i--){g.globalAlpha=.44-i*.11;g.drawImage(c.canvas,-140-i*23,-181)}}
+  if(dash||p.dodgeGlow>0){
+   g.save();const perfect=p.dodgeGlow>0;
+   if(perfect)g.globalCompositeOperation='lighter';
+   for(let i=3;i>0;i--){
+    g.globalAlpha=perfect?(.44-i*.08)*min(1,p.dodgeGlow*5):.44-i*.11;
+    g.drawImage(c.canvas,-140-i*(perfect?35:23),-181);
+   }
+   g.restore();
+  }
   g.globalAlpha=p.safe>0&&t>1.5&&floor(t*14)%2?.65:1;
   g.drawImage(c.canvas,-140,-181);g.restore();
  };

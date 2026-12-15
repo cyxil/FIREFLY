@@ -111,11 +111,12 @@ const Mecha=(()=>{
  plate(1,23,5,[0,-74,15,-60,11,-33,0,-21,-11,-33,-15,-60]);
  plate(3,29,3,[0,-64,8,-49,0,-30,-8,-49]);plate(0,33,1,[0,-58,4,-49,0,-39,-4,-49]);
  plate(3,23,4,[0,-53,6,-41,0,-32,-6,-41],-1);
- function wings(t,angle,yaw){
+ function wings(t,angle,yaw,release){
    for(const s of [-1,1]){
      g.save();g.scale(s,1);g.translate(30,-56);g.rotate(.05*sin(4*t+s)-angle*.08*s);g.scale(.15+.85*abs(cos(yaw)),1);
      const goldTips=[[131,121],[119,157],[95,143],[92,186],[68,167],[53,208],[37,168],[19,219],[9,151]];
-     g.globalAlpha=.89;
+     // Fan the vanes away from the pilot as their light fades.
+     g.rotate(-release*1.18);g.globalAlpha=.89*(1-release);
      for(let i=0;i<goldTips.length;i++){
        const [span,len]=goldTips[i], w=span+sin(t*3+i*.34+s)*9,h=len+sin(t*3.1+i*.7)*6;
        const edge=w*.83+24,mid=h*.53,tip=w*.99,wide=17+(i%2)*6;
@@ -126,12 +127,12 @@ const Mecha=(()=>{
        line(g,'#fff9be92',1,w-wide,h*.72,tip,h,w+6,h*.87);
        if(i%2===0)poly(g,'#a6fff9bc',0,0,edge*.64,mid*.51,edge*.78,mid*.86,edge*.36,mid*.55);
      }
-     g.globalAlpha=1;
+     g.globalAlpha=1-release;
      flare(g,9,8,56,'#42ffeb',.85);g.restore();
    }
  }
- function draw(x,y,scale,bank,pitch,yaw,t){
-   g.save();g.translate(x,y);g.scale(scale,scale);g.rotate(bank);wings(t,bank,yaw);
+ function draw(x,y,scale,bank,pitch,yaw,t,release=0){
+   g.save();g.translate(x,y);g.scale(scale,scale);g.rotate(bank);wings(t,bank,yaw,release);
    const cy=cos(yaw),sy=sin(yaw),cx=cos(pitch),sx=sin(pitch);
    const faces=mesh.map(f=>{
      const shift=f.part==='leg'?f.side*(9+sin(t*3)*6):f.part==='arm'?7*sin(t*3+f.side):0;
@@ -143,6 +144,16 @@ const Mecha=(()=>{
    });
    faces.sort((a,b)=>a.depth-b.depth);
    for(const {points:p,f} of faces){
+    // Release the outer plates first. Stagger by face, not by frame.
+    if(release>0){
+     const fade=clamp(2.1*release-.85+abs(p[0])*.008+abs(p[1])*.002+f.tone*.09,0,1);
+     if(fade>=1)continue;
+     if(fade>0){
+      const dx=(p[0]+(p[0]<0?-18:18))*fade*2,dy=(p[1]*.4-64)*fade;
+      for(let i=0;i<p.length;i+=2){p[i]+=dx;p[i+1]+=dy}
+      g.globalAlpha=1-fade;poly(g,f.metal===2?gold:mint,...p);g.globalAlpha=1;continue;
+     }
+    }
     const col=alloys[f.metal][clamp(f.tone+(f.side<0&&f.tone===2?1:0),0,4)];
     poly(g,col,...p);g.strokeStyle=col;g.lineWidth=.68;g.stroke();
    }
@@ -157,13 +168,13 @@ const Mecha=(()=>{
 // The pilot flies toward +Z; rocks, enemies and particles advance toward the camera.
 const flightDust=Array.from({length:210},()=>[noise()*130-65,noise()*68-34,noise()*95,noise()]);
 function project(x,y,z){let k=680/max(.4,z);return [640+x*k,278+y*k,k]}
-function airScene(t,px,py){
+function airScene(t,px,py,planetScale=1){
  g.imageSmoothingEnabled=true;
  rect(g,grad(g,0,720,'#040a20','#18376a','#277494','#776295','#181733','#050f27'),0,0,1280,720);
  g.save();g.translate(-px*37,-py*20);
  for(const [x,y,l] of dust)star(g,x*1380,y*318,l*2,'#b7f4ff');
  const x=915,y=62;
- flare(g,x,y,407,'#6adce6',.35);g.save();g.translate(x,y);g.rotate(-.35);
+ flare(g,x,y,407,'#6adce6',.35);g.save();g.translate(x,y);g.scale(planetScale,planetScale);g.rotate(-.35);
  g.beginPath();g.arc(0,0,191,0,TAU);g.fillStyle=grad(g,-191,382,'#0c1534','#122449','#31558b','#8bfbf9');g.fill();ring(g,0,0,192,'#a3fffa99',2);
  for(let n=0;n<8;n++){g.beginPath();g.ellipse(0,0,400+n*8,37+n*2,0,0,Math.PI);g.lineWidth=n===2?6:1;g.strokeStyle='#f7e0cc77';g.stroke()}
  g.restore();g.restore();
